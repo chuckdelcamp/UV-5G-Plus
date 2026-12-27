@@ -48,9 +48,9 @@ pub(super) struct Snapshot {
     key_locked: bool,
     master_index: usize,
     dtmf_dial_active: bool,
-    dtmf_dial_len: usize,
-    channel_input_len: usize,
-    freq_input_len: usize,
+    dtmf_dial_len: u8,
+    channel_input_len: u8,
+    freq_input_len: u8,
     tx_prohibited: bool,
     /// The scan filter (ALL / RANGE / band) shown top right.
     chan_mode: u8,
@@ -174,9 +174,9 @@ impl Snapshot {
             key_locked: app.is_key_locked(),
             master_index,
             dtmf_dial_active: app.dtmf_dial_active(),
-            dtmf_dial_len: app.dtmf_dial_len(),
-            channel_input_len: app.channel_input_len(),
-            freq_input_len: app.freq_input_len(),
+            dtmf_dial_len: app.dtmf_dial_len() as u8,
+            channel_input_len: app.channel_input_len() as u8,
+            freq_input_len: app.freq_input_len() as u8,
             tx_prohibited: app.tx_prohibited(),
             chan_mode: app.chan_mode_index() as u8,
             clock: clock_minutes(app),
@@ -740,7 +740,7 @@ where
     // SETTINGS).
     let m = clock_minutes(app);
     if m != u16::MAX {
-        let mut t: TextBuf<6> = TextBuf::new();
+        let mut t: TextBuf<16> = TextBuf::new();
         let _ = (t.z((m / 60) as u32, 2), t.write_str(":"), t.z((m % 60) as u32, 2));
         text(lcd, t.as_str(), &FONT_5X8, CLOCK_X, baseline, FG);
     }
@@ -761,7 +761,7 @@ where
 {
     let secs = app.tx_elapsed_seconds();
     let left = app.tx_time_left();
-    let mut buf: TextBuf<8> = TextBuf::new();
+    let mut buf: TextBuf<16> = TextBuf::new();
     // The last seconds before the time-out count down: "END 9".
     match left {
         Some(l) if l < 10 => { let _ = (buf.write_str("END "), buf.u(l)); }
@@ -993,7 +993,7 @@ where
     if fresh {
         fill(lcd, STATE_X, top + HDR_Y, SCREEN_W - 1 - STATE_X, 12, bg);
     }
-    let mut t: TextBuf<8> = TextBuf::new();
+    let mut t: TextBuf<16> = TextBuf::new();
     let (s, c) = match code {
         1 => ("TX", ALERT),
         0x4000 => ("RX", GREEN),
@@ -1084,9 +1084,9 @@ where
     D: DrawTarget<Color = Rgb565>,
 {
     let frac = (freq_hz % 1_000_000) / 10; // 5 fractional digits (kHz + 2 extra)
-    let mut head: TextBuf<8> = TextBuf::new();
+    let mut head: TextBuf<16> = TextBuf::new();
     let _ = (head.num(freq_hz / 1_000_000, 3, b' ', 10), head.write_str("."), head.z(frac / 100, 3));
-    let mut tail: TextBuf<8> = TextBuf::new();
+    let mut tail: TextBuf<16> = TextBuf::new();
     let _ = tail.z(frac % 100, 2);
     let tail_x = SCREEN_W - RIGHT_MARGIN - 2 * SMALL_W;
     text(lcd, head.as_str(), &FONT_FREQ, tail_x - 1 - head.as_str().len() as i32 * BIG_W, baseline_y, color);
@@ -1099,7 +1099,7 @@ where
     D: DrawTarget<Color = Rgb565>,
 {
     let len = app.freq_input_len();
-    let mut buf: TextBuf<8> = TextBuf::new();
+    let mut buf: TextBuf<16> = TextBuf::new();
     for pos in 0..6usize {
         if pos == 3 {
             buf.write_str(".").ok();
@@ -1119,7 +1119,7 @@ where
     D: DrawTarget<Color = Rgb565>,
 {
     let len = app.channel_input_len();
-    let mut buf: TextBuf<8> = TextBuf::new();
+    let mut buf: TextBuf<16> = TextBuf::new();
     buf.write_str("M").ok();
     for pos in 0..3usize {
         if pos + len < 3 {
@@ -1137,7 +1137,7 @@ where
 {
     let len = app.dtmf_dial_len();
     let cap = app.dtmf_dial_capacity();
-    let mut buf: TextBuf<17> = TextBuf::new();
+    let mut buf: TextBuf<32> = TextBuf::new();
     buf.write_str(">").ok();
     for pos in 0..cap {
         if pos < len {
@@ -1191,7 +1191,7 @@ where
     };
     let mut tone: TextBuf<16> = TextBuf::new();
     tone_text(&mut tone, app.side_subaudio_tx(i), app.side_subaudio_rx(i));
-    let mut off: TextBuf<8> = TextBuf::new();
+    let mut off: TextBuf<16> = TextBuf::new();
     let (hz, dir) = (app.side_offset_hz(i), app.side_freq_dir(i));
     if hz != 0 && (dir == 1 || dir == 2) {
         off.write_str(if dir == 1 { "+" } else { "-" }).ok();

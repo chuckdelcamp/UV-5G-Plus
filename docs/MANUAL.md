@@ -1,6 +1,6 @@
 # Kestrel user manual
 
-For Kestrel v2.0 on the Baofeng UV-5RM. This manual covers everything you do on the radio itself:
+For Kestrel v2.0.1 on the Baofeng UV-5RM. This manual covers everything you do on the radio itself:
 the main screen, the keys, scanning, every setting and all 24 apps. To install the
 firmware, use the [web flasher](https://polystirenman.github.io/UV-5RM-Kestrel/web/) in your browser, or the Python tools
 in [INSTALL.md](INSTALL.md).
@@ -403,8 +403,9 @@ sent at the start of the transmission. **Hold EXIT** cancels.
 
 Exactly three digits are sent as an **ANI call** to that number instead.
 
-**Caller ID:** DTMF digits heard while you listen on the main screen (another radio sending its
-ID, for example) pop up at the bottom of the screen.
+**Caller ID:** a DTMF code heard while you listen on the main screen (another radio sending its
+ID, for example) pops up at the bottom of the screen. It takes at least three digits, each less than
+half a second after the last, so that voices aren't mistaken for a code.
 
 <img src="screenshots/dtmf.png" width="240" alt="DTMF digits">
 

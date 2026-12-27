@@ -159,6 +159,7 @@ fn hop(app: &mut App, syst: &mut SYST) {
             if p != 0
                 && app.scan.hops >= PRIO_EVERY
                 && p - 1 != from
+                && app.scan.skip[(p - 1) as usize / 8] & 1 << ((p - 1) % 8) == 0
                 && !app.storage.is_channel_empty(p - 1)
             {
                 app.scan.hops = 0;

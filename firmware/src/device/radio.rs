@@ -576,7 +576,8 @@ impl<'a> Radio<'a> {
     /// A DTMF digit the decoder (on since `enter_rx`) heard, while the audio
     /// is open: from the signal being listened to, not noise or another tone.
     pub fn take_dtmf(&mut self, syst: &mut SYST, status: u16) -> Option<u8> {
-        (self.audio_open && self.fd6818.dtmf_digit_ready(syst, status))
+        // Asked first, so that one heard in the noise before is dropped.
+        (self.fd6818.dtmf_digit_ready(syst, status) && self.audio_open)
             .then(|| self.fd6818.read_dtmf_digit(syst))
     }
 

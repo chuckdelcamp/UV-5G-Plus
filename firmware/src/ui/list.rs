@@ -249,7 +249,7 @@ where
         return;
     }
     use crate::ui::Out;
-    let mut n: TextBuf<8> = TextBuf::new();
+    let mut n: TextBuf<16> = TextBuf::new();
     let _ = (n.u(selected as u32 + 1), n.write_str("/"), n.u(total as u32));
     let w = n.as_str().len() as i32 * 5;
     fill(lcd, SCREEN_W - 41, 0, 41, TITLE_HEIGHT - 1, BG);

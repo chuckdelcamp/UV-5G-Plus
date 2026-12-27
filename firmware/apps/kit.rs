@@ -99,7 +99,9 @@ pub fn listen() {
     let hz = (api.get_master_freq)();
     let mut c = [0u8; 20];
     (api.side_cfg_read)(c.as_mut_ptr(), 20);
-    (api.set_modulation)(matches!(hz / 1_000_000, 108..=136) as u8);
+    // The mode in use; firmware up to v2.0 doesn't tell: by the band then.
+    let m = (api.settings_get)(15) as u8;
+    (api.set_modulation)(if m > 0 { m - 1 } else { matches!(hz / 1_000_000, 108..=136) as u8 });
     (api.set_rx_freq)(hz);
     (api.set_bandwidth)(c[0] != 0);
     (api.set_subaudio_rx)(u16::from_le_bytes([c[2], c[3]]));

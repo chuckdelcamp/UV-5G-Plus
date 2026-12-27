@@ -123,11 +123,13 @@ impl Raw {
             return;
         }
 
-        let has_room =
-            matches!(index.checked_add(1), Some(next) if next < max_slots);
-        if has_room {
+        // Read back: a write cut off by a power loss leaves the next slot
+        // spoilt, and the record would be lost. Then start the sector afresh.
+        let written = matches!(index.checked_add(1), Some(next) if next < max_slots) && {
             self.write_slot(flash, index + 1, payload);
-
+            self.read_slot(flash, index + 1, cur) && cur == payload
+        };
+        if written {
             let marker_byte = index / 8;
             let bit = (index % 8) as usize;
             flash.write_bytes(self.base_addr + marker_byte, &[CLEAR_MASK[bit]]);

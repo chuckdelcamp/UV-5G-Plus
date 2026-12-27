@@ -241,9 +241,15 @@ pub struct App<'a> {
 
     /// The toast showing (`TOAST_*`) and its remaining 10 ms ticks.
     toast_kind: u8,
-    /// DTMF digits heard in the current burst, as text.
-    dtmf_rx: [u8; 12],
-    dtmf_len: u8,
+    /// The DTMF code showing (`dtmf_rx[dtmf_on]`, as text, 0 after its last
+    /// digit) and the one coming in (the other half, `dtmf_run` digits so
+    /// far): speech gives the decoder single false digits, a code sends its
+    /// digits quickly.
+    dtmf_rx: [[u8; 12]; 2],
+    dtmf_on: u8,
+    dtmf_run: u8,
+    /// When the last digit was heard (`uptime::now32`).
+    dtmf_at: u32,
     toast_ticks: u16,
     /// Tone search (`#` `8`): ticks left, the tone code read last time (it
     /// has to read the same twice) and how it ended (see TOAST_TONE).
@@ -428,8 +434,10 @@ impl<'a> App<'a> {
             rtone_sounding: false,
             rtone_self_keyed: false,
             toast_kind: 0,
-            dtmf_rx: [0; 12],
-            dtmf_len: 0,
+            dtmf_rx: [[0; 12]; 2],
+            dtmf_on: 0,
+            dtmf_run: 0,
+            dtmf_at: 0,
             tone_find: 0,
             tone_seen: 0,
             tone_state: 0,
@@ -674,7 +682,7 @@ impl<'a> App<'a> {
 
     /// The DTMF digits of the last burst heard.
     pub fn dtmf_text(&self) -> &str {
-        crate::ui::ascii_str(&self.dtmf_rx[..self.dtmf_len as usize])
+        channel_name_str(&self.dtmf_rx[(self.dtmf_on & 1) as usize])
     }
 
     /// Settings byte 55, the last of boot text line 1 (the callsign the
@@ -808,6 +816,10 @@ impl<'a> App<'a> {
     ) {
         if self.vox_det_dly > 0 {
             self.vox_det_dly -= 1;
+            // Refused by voice: no PTT release follows to end the notice.
+            if self.vox_det_dly == 0 && self.settings.vox_switch {
+                self.tx_prohibited = false;
+            }
         }
         if self.vox_work_dly > 0 {
             self.vox_work_dly -= 1;
@@ -1084,7 +1096,8 @@ impl<'a> App<'a> {
             TOAST_TXLOCK => self.sides[m].rx_only as u8,
             TOAST_THEME => crate::drivers::st7735::night(),
             TOAST_TONE => self.tone_state,
-            TOAST_DTMF => self.dtmf_len,
+            // Changes with every digit, so that each one is drawn.
+            TOAST_DTMF => self.dtmf_at as u8,
             _ => 0,
         }
     }
@@ -1289,16 +1302,25 @@ impl<'a> App<'a> {
         if !matches!(self.mode, Mode::Standby | Mode::Scan) {
             return;
         }
-        // A DTMF digit: a new burst once the last one's popup has gone.
+        // Shown from the third digit less than half a second after the last.
         if let Some(d) = dtmf {
-            if self.toast_kind != TOAST_DTMF || self.toast_ticks == 0 {
-                self.dtmf_len = 0;
+            let now = crate::hal::uptime::now32();
+            if now.wrapping_sub(self.dtmf_at) > 5000 {
+                self.dtmf_run = 0;
+                self.dtmf_rx[((self.dtmf_on ^ 1) & 1) as usize] = [0; 12];
             }
-            if let Some(c) = self.dtmf_rx.get_mut(self.dtmf_len as usize) {
+            self.dtmf_at = now;
+            let n = self.dtmf_run;
+            self.dtmf_run = n.saturating_add(1);
+            // Written to the half not showing, which the third digit shows.
+            let half = &mut self.dtmf_rx[((self.dtmf_on ^ (n < 3) as u8) & 1) as usize];
+            if let Some(c) = half.get_mut(n as usize) {
                 *c = b"0123456789ABCD*#"[d as usize & 15];
-                self.dtmf_len += 1;
             }
-            self.toast(TOAST_DTMF);
+            if n >= 2 {
+                self.dtmf_on ^= (n == 2) as u8;
+                self.toast(TOAST_DTMF);
+            }
         }
         if opened {
             history::heard(self);

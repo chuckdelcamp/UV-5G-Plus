@@ -72,7 +72,7 @@ This firmware fits only one hardware version. Radios that look the same can have
 - **Scan:** hold **#**. **Band** picks a set of channels or a custom range to use and scan. Side 1
   skips a channel for this scan, Side 2 takes it out of the scan list. Dual watch waits on a side
   after its signal ends, so you hear the reply.
-- **DTMF caller ID:** digits heard on receive pop up on the main screen.
+- **DTMF caller ID:** a code heard on receive (three digits or more) pops up on the main screen.
 - **Six colour themes** and four **screen brightness** levels, a UTC clock with your time zone in
   the status bar, a TX time-out bar, per-channel TX lock, a low-battery TX guard and power saving
   while idle.

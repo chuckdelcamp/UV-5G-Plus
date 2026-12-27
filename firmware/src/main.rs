@@ -100,6 +100,10 @@ fn check_power_off(
     dbg_println!(serial, "power key: shutdown detected, dropping PF6 latch");
     #[cfg(debug_assertions)]
     serial.flush();
+    // An open app saves its settings as it closes.
+    if matches!(app.mode(), app::Mode::External(_)) {
+        app::overlay::close_to_radio(app, syst);
+    }
     app.radio_mut().rf_off(syst);
     app.save_channel_state();
     // A keypad setting still on screen isn't saved yet.
@@ -339,8 +343,8 @@ fn main() -> ! {
     let mut cps_handshake = cps::HandshakeDetector::new();
 
     let mut fast_tick: u32 = 0;
-    let mut real_tick10_last = hal::uptime::now();
-    let mut overlay_tick_last = real_tick10_last;
+    let mut real_tick10_last = hal::uptime::now32();
+    let mut overlay_tick_last = hal::uptime::now();
     loop {
         check_power_off(
             &dp.gpiob,
@@ -359,13 +363,12 @@ fn main() -> ! {
             app.set_ptt(&mut cp.SYST, level);
         }
 
-        let _ = hal::uptime::now32();
-
-        let elapsed10 = hal::uptime::now().wrapping_sub(real_tick10_last);
+        // 32 bits: an app can compute for longer than the counter's 6.5 s.
+        let elapsed10 = hal::uptime::now32().wrapping_sub(real_tick10_last);
         if elapsed10 >= 100 {
-            let n10 = elapsed10 / 100;
+            let n10 = (elapsed10 / 100) as u16;
             real_tick10_last =
-                real_tick10_last.wrapping_add(n10.wrapping_mul(100));
+                real_tick10_last.wrapping_add(n10 as u32 * 100);
             app.poll_tot(&mut cp.SYST, n10);
             app.poll_clock(n10);
             app.poll_toast(n10);

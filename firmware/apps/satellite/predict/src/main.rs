@@ -163,6 +163,8 @@ fn search_all(api: &Api, obs: &Observer, now: u32) -> Result<u8, u8> {
 
     let mut total = 0u8;
     for sat in 0..MAX_SATELLITES as u8 {
+        // Keeps the radio's clock right through a long search.
+        (api.uptime_100us)();
         let decoded = decode_record(api, sat);
         let Some(rec) = decoded.as_ref() else {
             continue;

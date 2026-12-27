@@ -72,7 +72,7 @@ You want `BOOTLOADER ANSWERED`.
 ## 3. Flash the firmware
 
 ```
-python3 tools/flash_bf.py release/firmware.BF PORT 43be980013fa0608
+python3 tools/flash_bf.py release/firmware.BF PORT f01318017027d3dc
 ```
 
 The last argument is the start of the file's SHA-256 (see `release/SHA256SUMS`); the tool refuses a
@@ -113,15 +113,14 @@ and takes a few minutes):
 python3 tools/cps_tool.py PORT dump 10000 80000 my-backup/factory-font.bin
 ```
 
-**Updating:** flash the new firmware, then install the new apps (slots 16–23) and the ones that changed since your
-version. Installing all 24 again is fine too.
+**Updating:** flash the new firmware, then install the apps that are new or changed since your version. Installing all 24 again is fine too.
 
 | From | Slots to install |
 |---|---|
-| v1.1.7 | 16–23 |
-| v1.1.6 | 4, 10, 15 and 16–23 |
-| v1.1.5 | 4, 6, 10, 15 and 16–23 |
-| v1.1.4 | 3–7, 9–13, 15 and 16–23 |
+| v2.0 | 5, 6, 14 and 18–23 |
+| v1.1.7 | 5, 6, 14 and 16–23 |
+| v1.1.6 or v1.1.5 | 4–6, 10 and 14–23 |
+| v1.1.4 | 3–7 and 9–23 |
 | Anything older | All 24 |
 
 If you changed the order of your apps, use your own slot numbers. Channels and settings stay on the radio.

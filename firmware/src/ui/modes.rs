@@ -142,8 +142,8 @@ struct RangeSnapshot {
     lo: u32,
     hi: u32,
     step: u32,
-    typed: TextBuf<8>,
-    typed_len: usize,
+    /// Digits typed so far: every key changes it.
+    typed_len: u8,
 }
 
 pub struct RangeCache {
@@ -186,10 +186,6 @@ pub fn draw_range<D>(lcd: &mut D, app: &mut app::App, cache: &mut RangeCache)
 where
     D: DrawTarget<Color = Rgb565>,
 {
-    let mut typed: TextBuf<8> = TextBuf::new();
-    if app.range_input_len() > 0 {
-        app.range_input_write(&mut typed);
-    }
     let (lo, hi) = app.range_hz();
     let snap = RangeSnapshot {
         stage: app.range_stage(),
@@ -197,8 +193,7 @@ where
         lo,
         hi,
         step: app.range_step_deci_hz(),
-        typed,
-        typed_len: app.range_input_len(),
+        typed_len: app.range_input_len() as u8,
     };
     if cache.snap == Some(snap) {
         return;
@@ -215,10 +210,10 @@ where
     for (stage, label, hz, top) in [(0u8, "Start", lo, 17), (1u8, "Stop", hi, 51)] {
         let active = snap.stage == stage;
         card(lcd, label, top, active);
-        let mut v: TextBuf<8> = TextBuf::new();
+        let mut v: TextBuf<20> = TextBuf::new();
         let typing = active && snap.typed_len > 0;
         if typing {
-            let _ = v.write_str(typed.as_str());
+            app.range_input_write(&mut v);
         } else {
             mhz(&mut v, hz);
         }

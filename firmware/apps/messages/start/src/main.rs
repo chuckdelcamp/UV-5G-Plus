@@ -159,8 +159,15 @@ fn start(api: &Api) -> AppResult {
     if ch > 0 {
         let mut chb = [0u8; 32];
         if (api.chan_read)((ch - 1) as u16, chb.as_mut_ptr(), 32) {
-            b.locked = chb[15] & 0x80 != 0;
+            // No TX frequency: receive only.
+            b.locked = chb[15] & 0x80 != 0 || chb[4..8] == [0xFF; 4];
         }
+    }
+    // Where PTT transmits, reverse included (firmware after v2.0).
+    let tx = (api.settings_get)(14);
+    if tx != 0 {
+        b.tx_hz = tx;
+        b.locked |= tx == 1;
     }
     scan(api, b);
     // The editor starts empty, the callsign in use shown below it: EXIT

@@ -143,8 +143,14 @@ fn enter(api: &Api) {
     let ch = (api.settings_get)(8);
     if ch > 0 {
         let mut r = [0u8; 32];
-        // Not readable: locked, to be safe.
-        st.locked = !(api.chan_read)((ch - 1) as u16, r.as_mut_ptr(), 32) || r[15] & 0x80 != 0;
+        // Not readable: locked, to be safe. No TX frequency: receive only.
+        st.locked = !(api.chan_read)((ch - 1) as u16, r.as_mut_ptr(), 32) || r[15] & 0x80 != 0 || r[4..8] == [0xFF; 4];
+    }
+    // Where PTT transmits, reverse included (firmware after v2.0).
+    let tx = (api.settings_get)(14);
+    if tx != 0 {
+        st.tx = tx;
+        st.locked |= tx == 1;
     }
     (api.set_modulation)(0);
     (api.set_rx_freq)(st.rx);

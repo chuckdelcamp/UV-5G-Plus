@@ -361,14 +361,14 @@ fn leave_app(app: &mut App, syst: &mut SYST) {
         HANDOFF_LEN = 0;
         ARENA_EXT = 0;
     }
+    // Before the mode changes: no roger tone after an app's transmission.
+    // Not transmitting, it clears a "TX prohibited" the app was given.
+    app.set_ptt(syst, false);
     super::launcher::open(app);
     unsafe {
         APP_TX_ENABLED = false;
         APP_HOLDS_RX = false;
         APP_BACKLIGHT_HOLD = false;
-    }
-    if app.is_transmitting() {
-        app.set_ptt(syst, false);
     }
     // An app that returns Exit gets no Leave event, so undo what apps set
     // here: a fixed AGC (SPECTRUM, SEARCH) would otherwise stay until power
@@ -452,7 +452,10 @@ pub(crate) fn enter(app: &mut App, syst: &mut SYST, slot: u8) {
             }
             app.mode = Mode::External(slot);
 
-            // stop standby
+            // stop standby, set to the active side (dual watch may be on the
+            // other): apps keep what they don't set, such as the scramble.
+            app.watching = app.master;
+            app.push_watching_config();
             app.radio_mut().stop_for_app(syst);
             let result = enter_call(app, syst);
             handle_result(app, syst, result);
@@ -874,6 +877,19 @@ extern "C" fn api_settings_get(id: u16) -> u32 {
         11 => app.tz_secs() as u32,
         // The A and B receive frequencies (Hz), e.g. to sweep between them.
         12 | 13 => app.sides[(id - 12) as usize].rx_freq_hz,
+        // Where PTT transmits now (Hz), the shift and reverse included; 1 on
+        // a receive-only channel. Older firmware says 0.
+        14 | 15 => {
+            let s = &app.sides[app.master_index()];
+            if id == 15 {
+                // The mode in use, as `set_modulation` takes it, + 1.
+                super::modulation_to_raw(s.cfg.modulation) as u32 + 1
+            } else if s.rx_only {
+                1
+            } else {
+                s.cfg.tx_freq_hz
+            }
+        }
         _ => 0,
     }
 }
