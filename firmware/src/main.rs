@@ -419,7 +419,7 @@ fn main() -> ! {
         if fast_tick.is_multiple_of(15) {
             // The signal reading 8 times a second, not every frame: each new
             // value repaints the meter text, and that bus traffic is heard
-            // while the speaker is on.
+            // while the speaker is on (set_rssi_raw shows fewer then).
             if fast_tick.is_multiple_of(60)
                 && !app.is_transmitting()
                 && !app.power_save_is_asleep()

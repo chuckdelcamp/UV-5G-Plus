@@ -60,6 +60,7 @@ const SQL_STEP: i16 = 2;
 const DWELL_100US: u32 = 30;
 const TICK_BUDGET_100US: u32 = 500;
 const LISTEN_HANG_100US: u32 = 3000;
+const LISTEN_SHOW_100US: u32 = 5000;
 const LISTEN_REFRESH_100US: u32 = 90_000;
 /// A column hidden as a birdie (no reading is this high).
 const HIDDEN: u8 = u8::MAX;
@@ -96,6 +97,8 @@ struct State {
     listen_rssi: u16,
     listen_above: u32,
     listen_start: u32,
+    /// When the level shown was last changed.
+    listen_shown: u32,
     listen_skip: bool,
 
     wf_head: u8,
@@ -104,6 +107,8 @@ struct State {
     /// Where the big frequency was painted last.
     freq_x: i16,
     dirty: bool,
+    /// Only the heard signal's level changed.
+    level: bool,
     full: bool,
 }
 
@@ -130,11 +135,13 @@ static mut STATE: State = State {
     listen_rssi: 0,
     listen_above: 0,
     listen_start: 0,
+    listen_shown: 0,
     listen_skip: false,
     wf_head: 0,
     wf_fill: 0,
     freq_x: 0,
     dirty: true,
+    level: false,
     full: true,
 };
 
@@ -203,7 +210,7 @@ impl State {
 
     /// The column showing step `idx`.
     fn slot(&self, idx: u16) -> usize {
-        (idx as u32 * self.count() as u32 / self.steps()) as usize
+        (idx as u32 * self.count() as u32 / self.steps()) as usize % MAX_BINS as usize
     }
 
     fn freq_at(&self, idx: u16) -> u32 {
@@ -219,11 +226,17 @@ impl State {
         self.col_step(self.cur as u32)
     }
 
+    /// The step under the cursor, or the strongest.
+    #[inline(never)]
+    fn at(&self) -> u16 {
+        if self.cur_on { self.cur_step() } else { self.peak_bin }
+    }
+
     /// The valid readings' lowest and mean (dBm), for auto scale and the
     /// auto squelch.
     fn floor_mean(&self) -> (i32, i32) {
         let (mut lo, mut sum, mut n) = (0i32, 0i32, 0i32);
-        for &v in &self.bins[..self.count() as usize] {
+        for &v in self.bins.iter() {
             if v != 0 && v != HIDDEN {
                 let d = dbm(v as u16);
                 lo = if n == 0 { d } else { lo.min(d) };
@@ -439,13 +452,13 @@ fn sweep_done(api: &Api, st: &mut State) {
     wf_push(st);
     // Peak hold falls 1 dB a sweep; auto scale follows floor and peaks.
     let mut top = -200;
-    for i in 0..st.count() as usize {
-        let b = st.bins[i];
-        if st.hold[i] > b {
-            st.hold[i] -= 1;
+    // (Columns past the last one stay 0.)
+    for (h, &b) in st.hold.iter_mut().zip(&st.bins) {
+        if *h > b {
+            *h -= 1;
         }
         if b != HIDDEN {
-            top = top.max(dbm(st.hold[i].max(b) as u16));
+            top = top.max(dbm((*h).max(b) as u16));
         }
     }
     if st.c.on(AUTO) && top > -200 {
@@ -484,12 +497,18 @@ fn stop_listening(api: &Api, st: &mut State) {
 fn poll_listen(api: &Api, st: &mut State) {
     let now = (api.uptime_100us)();
     let rssi = if st.fm_on { fm_raw((api.fm_status)()) } else { (api.read_rssi)() };
-    if rssi != st.listen_rssi {
+    // Every repaint is heard in the audio: at most two a second, and none
+    // for a wobble of up to 4 dB.
+    if rssi.abs_diff(st.listen_rssi) > 4 && now.wrapping_sub(st.listen_shown) >= LISTEN_SHOW_100US {
+        st.listen_shown = now;
         st.listen_rssi = rssi;
-        st.dirty = true;
     }
     let s = st.slot(st.listen_bin);
-    st.bins[s] = rssi.min(HIDDEN as u16 - 1) as u8;
+    let v = st.listen_rssi.min(HIDDEN as u16 - 1) as u8;
+    if st.bins[s] != v {
+        st.bins[s] = v;
+        st.level = true;
+    }
     if st.manual {
         return;
     }
@@ -553,7 +572,7 @@ fn key(api: &Api, id: u8, kind: u8) -> AppResult {
     }
     // Hold 5: listen to the cursor (or the strongest) until a key.
     if id == 5 && kind == KIND_LONG {
-        st.listen_bin = if st.cur_on { st.cur_step() } else { st.peak_bin };
+        st.listen_bin = st.at();
         st.listening = true;
         st.manual = true;
         listen_on_peak(api, st);
@@ -602,7 +621,7 @@ fn key(api: &Api, id: u8, kind: u8) -> AppResult {
         // Side 1 (F1): the cursor's frequency (or the strongest) is noise:
         // hidden from now on, kept with the settings.
         KEY_SIDE1 => {
-            let at = if st.cur_on { st.cur_step() } else { st.peak_bin };
+            let at = st.at();
             st.sv.add(st.freq_at(at));
             st.sv.store(api, &st.c);
             st.bins[st.slot(at)] = HIDDEN;
@@ -626,7 +645,7 @@ fn key(api: &Api, id: u8, kind: u8) -> AppResult {
             st.cur_on = true;
         }
         5 => {
-            let at = if st.cur_on { st.cur_step() } else { st.peak_bin };
+            let at = st.at();
             (api.save_master_vfo)(st.freq_at(at), 0);
             return exit(api, st);
         }
@@ -658,7 +677,7 @@ fn exit(api: &Api, st: &mut State) -> AppResult {
 /// Halves (in) or doubles (out) the span around the cursor, or the peak.
 /// Zooming in past 16 steps takes a finer step.
 fn zoom(st: &mut State, zoom_in: bool) {
-    let at = if st.cur_on { st.cur_step() } else { st.peak_bin };
+    let at = st.at();
     let centre = st.freq_at(at);
     let mut span = st.c.stop_hz - st.c.start_hz;
     if zoom_in {
@@ -681,7 +700,9 @@ fn zoom(st: &mut State, zoom_in: bool) {
 
 fn draw(api: &Api) -> AppResult {
     let st = state();
-    if !st.dirty && !st.full {
+    // While listening, a new level repaints only itself and the bar.
+    let one = !st.dirty && !st.full;
+    if one && !st.level {
         return AppResult::Continue;
     }
     // Only a new range or view starts from a black screen; the rest is
@@ -692,66 +713,69 @@ fn draw(api: &Api) -> AppResult {
         hints(api, &[(b"MENU", b"setup"), (b"7", b"peaks"), (b"5", b"tune"), (b"*", b"RX")]);
         st.full = false;
     }
-    draw_top(api, st);
-    draw_graph(api, st);
-    if st.c.on(WF) {
+    draw_top(api, st, one);
+    draw_graph(api, st, one);
+    if !one && st.c.on(WF) {
         draw_waterfall(api, st);
     }
     st.dirty = false;
+    st.level = false;
     AppResult::Continue
 }
 
-/// Title strip; then the frequency big, its level, start and stop.
-fn draw_top(api: &Api, st: &mut State) {
+/// Title strip; then the frequency big, its level, start and stop. With
+/// `one`, only the level.
+fn draw_top(api: &Api, st: &mut State, one: bool) {
     let mut t = Buf::new();
-    // What's on: Hold, Auto scale, aVerage.
-    for (f, c) in [(HOLD, b'H'), (AUTO, b'A'), (AVG, b'V')] {
-        t.ch(if st.c.on(f) { c } else { b' ' });
-    }
-    out(api, &mut t, 52, 1, AMBER, F5);
-    if st.fm_on {
-        t.s(b"Bcast");
-    } else {
-        t.s(MODS[st.c.modulation as usize]);
-        t.s(if st.c.bw_wide != 0 { b" W" } else { b" N" });
-    }
-    if st.c.on(LISTEN) {
-        t.s(if st.listening { b" RX" } else { b" MO" });
-    }
-    out(api, &mut t, -2, 1, if st.listening { GREEN } else { SUB }, F5);
-
-    // Left: the step size (setup shows how many steps).
-    t.step(api, st.c.step_hz());
-    out(api, &mut t, 2, 17, GRAY, F5);
-
     // Peak (or the signal being heard, or the cursor): "437.000" big.
     let (bin, rssi) = if st.listening {
         (st.listen_bin, st.listen_rssi)
     } else if st.cur_on {
-        (st.cur_step(), st.bins[st.cur as usize] as u16 % HIDDEN as u16)
+        (st.cur_step(), st.bins[st.cur as usize % MAX_BINS as usize] as u16 % HIDDEN as u16)
     } else {
         (st.peak_bin, st.peak_rssi)
     };
     let color = if st.listening { GREEN } else if st.cur_on { AMBER } else { CYAN };
-    t.freq(api, st.freq_at(bin));
-    let head = t.n - 2;
-    let x = (W - head as i16 * 9 - 10) / 2 + 8;
-    // Wiped only when it gets wider or narrower (at 100 MHz).
-    if x != st.freq_x {
-        st.freq_x = x;
-        fill(api, 40, 12, 90, 16, BLACK);
-    }
-    put(api, x + head as i16 * 9, 20, &t.b[head..t.n], color, BLACK, F5);
-    t.n = head;
-    out(api, &mut t, x, 12, color, FQ);
+    if !one {
+        // What's on: Hold, Auto scale, aVerage.
+        for (f, c) in [(HOLD, b'H'), (AUTO, b'A'), (AVG, b'V')] {
+            t.ch(if st.c.on(f) { c } else { b' ' });
+        }
+        out(api, &mut t, 52, 1, AMBER, F5);
+        if st.fm_on {
+            t.s(b"Bcast");
+        } else {
+            t.s(MODS[st.c.modulation as usize]);
+            t.s(if st.c.bw_wide != 0 { b" W" } else { b" N" });
+        }
+        if st.c.on(LISTEN) {
+            t.s(if st.listening { b" RX" } else { b" MO" });
+        }
+        out(api, &mut t, -2, 1, if st.listening { GREEN } else { SUB }, F5);
 
-    // Under it: start, the level (dBm and S-units), stop.
-    t.freq(api, st.c.start_hz);
-    t.n -= 2;
-    out(api, &mut t, 2, 33, WHITE, F5);
-    t.freq(api, st.freq_at((st.steps() - 1) as u16));
-    t.n -= 2;
-    out(api, &mut t, -2, 33, WHITE, F5);
+        // Left: the step size (setup shows how many steps).
+        t.step(api, st.c.step_hz());
+        out(api, &mut t, 2, 17, GRAY, F5);
+
+        t.freq(api, st.freq_at(bin));
+        let head = t.n - 2;
+        let x = (W - head as i16 * 9 - 10) / 2 + 8;
+        // Wiped only when it gets wider or narrower (at 100 MHz).
+        if x != st.freq_x {
+            st.freq_x = x;
+            fill(api, 40, 12, 90, 16, BLACK);
+        }
+        put(api, x + head as i16 * 9, 20, &t.b[head..t.n], color, BLACK, F5);
+        t.n = head;
+        out(api, &mut t, x, 12, color, FQ);
+
+        // Under it: start, the level (dBm and S-units), stop.
+        for (hz, x) in [(st.c.start_hz, 2), (st.freq_at((st.steps() - 1) as u16), -2)] {
+            t.freq(api, hz);
+            t.n -= 2;
+            out(api, &mut t, x, 33, WHITE, F5);
+        }
+    }
     // Spaces around it cover the ends of a longer one.
     t.s(b"  ");
     if rssi != 0 {
@@ -777,8 +801,9 @@ fn out(api: &Api, t: &mut Buf, x: i16, y: i16, fg: u16, font: u8) {
     t.n = 0;
 }
 
-/// Bars per step from the bottom, the green squelch line across.
-fn draw_graph(api: &Api, st: &State) {
+/// Bars per step from the bottom, the green squelch line across; or `one`
+/// column, the signal being heard.
+fn draw_graph(api: &Api, st: &State, one: bool) {
     // On the stack: the app's own RAM is nearly all in use.
     let mut row = [0u16; W as usize];
     let n = st.count() as usize;
@@ -787,6 +812,13 @@ fn draw_graph(api: &Api, st: &State) {
     let gaps = n <= 80;
     let listen_col = st.slot(st.listen_bin);
     let cur_col = if st.cur_on { st.cur as usize } else { usize::MAX };
+    // The part of each row sent (rounded out: a pixel beside it may be
+    // repainted as it was).
+    let (x0, wide) = if one {
+        ((listen_col * W as usize / n) as i16, (W as usize / n + 2) as i16)
+    } else {
+        (0, W)
+    };
     let bottom = gb();
     let grid_on = st.c.on(GRIDF);
     // Grid: a dotted line every 10 dB.
@@ -805,11 +837,11 @@ fn draw_graph(api: &Api, st: &State) {
             d += 10;
         }
         for x in 0..W as usize {
-            let b = x * n / W as usize;
+            let b = x * n / W as usize % MAX_BINS as usize;
             let v = st.bins[b];
             let top = if v == HIDDEN || v == 0 { bottom + 1 } else { y_of_dbm(dbm(v as u16)) };
             let h = st.hold[b];
-            let edge = gaps && (x + 1) * n / W as usize != b;
+            let edge = gaps && (x + 1) * n % (W as usize) < n;
             row[x] = if y >= top && !edge {
                 if st.listening && b == listen_col {
                     GREEN
@@ -834,10 +866,15 @@ fn draw_graph(api: &Api, st: &State) {
                 BLACK
             };
         }
-        let w = if (qy..qy + 8).contains(&y) { qx } else { W };
-        (api.blit)(0, y, w as u16, 1, row.as_ptr());
+        let end = if (qy..qy + 8).contains(&y) { qx } else { W };
+        let w = (end - x0).min(wide);
+        if w > 0 {
+            (api.blit)(x0, y, w as u16, 1, row.as_ptr().wrapping_add(x0 as usize));
+        }
     }
-    put(api, qx, qy, q.t(), GREEN, BLACK, F5);
+    if !one {
+        put(api, qx, qy, q.t(), GREEN, BLACK, F5);
+    }
 }
 
 /// Newest sweep on top, older ones scrolling down.
@@ -845,16 +882,16 @@ fn draw_waterfall(api: &Api, st: &State) {
     let mut row = [0u16; W as usize];
     let n = st.count() as usize;
     let w = wf();
-    for r in 0..WF_ROWS {
+    for y in 0..WF_PX {
+        // Which sweep's row this pixel row shows.
+        let r = ((y + 1) * WF_ROWS - 1) / WF_PX;
         let base = ((st.wf_head as usize + WF_ROWS - r) % WF_ROWS) * MAX_BINS as usize / 2;
         for x in 0..W as usize {
-            let i = x * n / W as usize;
+            let i = x * n / W as usize % MAX_BINS as usize;
             // Rows not swept yet are black, the palette's first.
             let b = if r < st.wf_fill as usize { w[base + i / 2] } else { 0 };
             row[x] = WF_PALETTE[(if i & 1 == 0 { b & 15 } else { b >> 4 }) as usize];
         }
-        for y in r * WF_PX / WF_ROWS..(r + 1) * WF_PX / WF_ROWS {
-            (api.blit)(0, WF_TOP + y as i16, W as u16, 1, row.as_ptr());
-        }
+        (api.blit)(0, WF_TOP + y as i16, W as u16, 1, row.as_ptr());
     }
 }

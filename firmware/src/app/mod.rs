@@ -986,7 +986,14 @@ impl<'a> App<'a> {
         while band < 6 && mhz >= DBM_BAND_EDGES_MHZ[band] {
             band += 1;
         }
-        self.rssi_cal = val.wrapping_add(DBM_BAND_CORR[band] as u8);
+        let cal = val.wrapping_add(DBM_BAND_CORR[band] as u8);
+        // Each repaint of the meter is heard while the speaker is on: then a
+        // jump of over 12 dB shows at once, one of over 4 dB about twice a
+        // second, less not at all.
+        let hold = if crate::hal::uptime::now() & 0xC00 == 0 { 4 } else { 12 };
+        if !self.radio.audio_is_open() || cal.abs_diff(self.rssi_cal) > hold {
+            self.rssi_cal = cal;
+        }
         self.noise_raw = noise;
         if !self.radio.audio_is_open() {
             let f = self.rssi_floor as u16;

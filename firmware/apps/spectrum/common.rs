@@ -298,6 +298,7 @@ impl Buf {
     pub fn new() -> Buf {
         Buf { b: [0; 24], n: 0 }
     }
+    #[inline(never)]
     pub fn ch(&mut self, c: u8) {
         if self.n < self.b.len() {
             self.b[self.n] = c;

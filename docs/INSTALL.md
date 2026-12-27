@@ -72,7 +72,7 @@ You want `BOOTLOADER ANSWERED`.
 ## 3. Flash the firmware
 
 ```
-python3 tools/flash_bf.py release/firmware.BF PORT f01318017027d3dc
+python3 tools/flash_bf.py release/firmware.BF PORT 8743f66dda16ac7e
 ```
 
 The last argument is the start of the file's SHA-256 (see `release/SHA256SUMS`); the tool refuses a
@@ -117,9 +117,10 @@ python3 tools/cps_tool.py PORT dump 10000 80000 my-backup/factory-font.bin
 
 | From | Slots to install |
 |---|---|
-| v2.0 | 5, 6, 14 and 18–23 |
-| v1.1.7 | 5, 6, 14 and 16–23 |
-| v1.1.6 or v1.1.5 | 4–6, 10 and 14–23 |
+| v2.0.1 | 3 |
+| v2.0 | 3, 5, 6, 14 and 18–23 |
+| v1.1.7 | 3, 5, 6, 14 and 16–23 |
+| v1.1.6 or v1.1.5 | 3–6, 10 and 14–23 |
 | v1.1.4 | 3–7 and 9–23 |
 | Anything older | All 24 |
 

@@ -87,9 +87,13 @@ impl<'a> St7735<'a> {
         self.command(0x11, &[]); // SLPOUT
         delay::ms(syst, 120);
 
-        self.command(0xB1, &[0x05, 0x3A, 0x3A]); // FRMCTR1
-        self.command(0xB2, &[0x05, 0x3A, 0x3A]); // FRMCTR2
-        self.command(0xB3, &[0x05, 0x3A, 0x3A, 0x05, 0x3A, 0x3A]); // FRMCTR3
+        // The panel's scanning is heard as extra hiss on weak signals. With
+        // the stock porches (0x3A) it rested for 42 % of each refresh, which
+        // pulsed the hiss at 61 Hz, a drilling sound. Porches of 2 lines
+        // leave 4 % (102 Hz refresh), the line rate stays at 17 kHz.
+        self.command(0xB1, &[0x05, 0x02, 0x02]); // FRMCTR1
+        self.command(0xB2, &[0x05, 0x02, 0x02]); // FRMCTR2
+        self.command(0xB3, &[0x05, 0x02, 0x02, 0x05, 0x02, 0x02]); // FRMCTR3
         self.command(0xB4, &[0x03]); // INVCTR
         self.command(0xC0, &[0x62, 0x02, 0x04]); // PWCTR1
         self.command(0xC1, &[0xC0]); // PWCTR2

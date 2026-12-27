@@ -1,6 +1,6 @@
 # Kestrel user manual
 
-For Kestrel v2.0.1 on the Baofeng UV-5RM. This manual covers everything you do on the radio itself:
+For Kestrel v2.0.2 on the Baofeng UV-5RM. This manual covers everything you do on the radio itself:
 the main screen, the keys, scanning, every setting and all 24 apps. To install the
 firmware, use the [web flasher](https://polystirenman.github.io/UV-5RM-Kestrel/web/) in your browser, or the Python tools
 in [INSTALL.md](INSTALL.md).
@@ -132,6 +132,10 @@ The bottom line is the **S-meter**: the signal in dBm and S-units (`-88dBm +5` m
 and bars from S1 to S9 + 20 dB. The reading is corrected per band. When nothing is being received
 it shows `Last` and the last signal heard, or `--`. With dual watch on it shows which side the
 reading belongs to (`B -102dBm S7`).
+
+While the speaker is on, the meter moves in calmer steps, because every redraw of the screen can be heard
+faintly in the audio: changes of up to 4 dB are left out, larger ones show about twice a second, and a
+jump of more than 12 dB shows at once.
 
 ### Messages
 
@@ -697,7 +701,8 @@ MY follows your position in Settings until you set it here; clear it to follow S
 
 A live view of a range of frequencies: the strongest signal's frequency, level and S-units on top,
 bars for every step with a dBm scale, a green squelch line, and a waterfall below that keeps the
-recent history (red and yellow are strong).
+recent history (red and yellow are strong). While you listen to a signal, only its level and its bar are
+redrawn, at most twice a second and not for changes of up to 4 dB, to keep the audio clean.
 
 | Key | Does |
 |---|---|
