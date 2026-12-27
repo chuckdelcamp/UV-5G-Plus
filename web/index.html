@@ -3,157 +3,209 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
 <title>Kestrel flash tool</title>
 <style>
+/* The radio's own fonts: X11 misc-fixed, public domain */
+@font-face { font-family: "Kestrel 5x8"; src: url(data:font/woff;base64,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) format("woff"); }
+@font-face { font-family: "Kestrel 6x10"; src: url(data:font/woff;base64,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) format("woff"); }
+@font-face { font-family: "Kestrel 9x18"; src: url(data:font/woff;base64,d09GRgABAAAAAAzEAAoAAAAAP6QAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAAA9AAAAEkAAABgauN/+2NtYXAAAAFAAAAAywAAAzw5Vl3aZ2x5ZgAAAgwAAAiQAAA3MBnHmQFoZWFkAAAKnAAAACoAAAA2YqNH7mhoZWEAAArIAAAAHAAAACQI/gJVaG10eAAACuQAAABGAAABgFGAM5Bsb2NhAAALLAAAARAAAAGEAAq+FG1heHAAAAw8AAAAGAAAACAAcAA9bmFtZQAADFQAAABVAAAAigheF9twb3N0AAAMrAAAABYAAAAg/58AZXjaY2BhbmGcwMDKwMB4iPEQAwOCZkhh2sPAwMTAyskAA4wMSMA7OMSHwYFBQUmIteJfAQMDawXQHKgaxi+sFUBKgYEBAD/FC78AAAB42t3SRU5DAQCE4Y+UsGIFK3aluBd3d3fX4u5u4Sgch0uQhhNwAEjKC7eAmUxmN8mfDJKEgpAqORQN+s2LFH3CMkVkyZYjV558BQoVKVaiVJmochUqValWo1adeg0aNWnWolWbdh06denWozdY7Ddg0JBhI0aNGTdh0pRpM2bNmbdg0ZJlK1atiVm3YdOWbTt27dl34NCRYydOnTl34dKVazdu3bn34NGTZ6/h9HBGJC2RCIj+CUni4087Fv+Kf75//37tX+gHWUH7/wB42t1bS24kNwxld7nH8Uwbg0EySIIgSAeDIAjSQBZZpIBsvcwiSx+gD+ADeOkD1AF8gBzCB6gD9AFm6QN4F9sTiRIlkvrUxx3PJA0Y6qquksRHinykZDiBHUCzaW6hgWN4Ba/hc/gSvoHv4B3AYsTHvG96+HAd28UW4HEfrkH/nr/fbPzdXraPa9O27rv9W9zJln6zo9rv5rNcdPb3oz9QpihFJ0c2v8PDme+hxfe2y5vlTfLe1j1PrX3v8cL83rkWlnZQxNDiNoiak832xVucQc9kZa27byW035Y3TlqDcWj5G/w+vkMjUV/HsLN4e52/gx/hZ/gFfh2n76L+oz61VDumUS0VvReeC1pS/aJ9tA5xe9de0xMkNW/pTftHKJCN0O/cjrBfZz+vK2uCsPoNfp+HVwU3eQ319TL3/ebKyfnwl8fxNrUe+z3gvZfrC9vKc9QP9YvjOFxPR+B6QBvkK8q3/QBGu2HsSG7bIpbX8h7Kzp7jtqZ9W7DBTtouWBi65Y33YcC9F3kf81ktth+ul+feXzk88/htR8q3cfoinZLu7Jj2qfuvwvymjz1gz3oMvGZzoLmZz4mNMcKOog3BQdfgjjwI9zQxElTXGNMn6ZfbAffcwVOPsAs7lpF9Y+QGKQv3crFn69+yY2Gc/NAuz82oK4Mp763jM/Gy9e5djoSbz6JrNmYUb6ews/Hp4Yz8qrNlM5gdJ9oyrUfyDccF3wDTuMfoNuvThq7N57OiD4PJTAkUY/J6KlkXrQCLb/Cs19EL3b+X1/Q76sOunIbNvbhe4+yC1CyKGr7kf6dZWH5mv9NT95cxPnvMXrJxU6//hBWLs7rjs4pYDlhAgX0iTszCCUtaD4Sp9uRFNhrtxa6x0+nsmms7yOiYZx8802Bkw2jsORZyXqcZZx/nkYORzjULDfIcBXnewFv4Gr4dksPNgDxZzp8aCypoKXD9Lr5FGqD1EqxUacR8XoS5TvAotFoQ47XGXOcQAt8MCyWMi/Zxkp2jWxswbVUwTFMP43OV8Z6G87mSxwnSXgzmZEdqHbzJScetPeEsGUu2+rFjWwtG6+0+UQ5f8PRFPcAwT+O8k1BL/tq6vuh+6b3g4/cB11K9YIa95vDydlqNiIKBiNxQe68g523ZTq2/wPW+Fat26TiLQUDXEERGgQi1DKHGcSp8z9q5xkS+L6TgfSVM68Rl/kZjc+s0/ci8ceA68LoBroprkuo3jA+w6LO0eVqzMU8KjIlBeuZyRj2RVg+IBTwNk8C0zqSMJHPAoJIHeCz+j3W4vEzfww/w0xS/O8ybtfegChT7rZ/GpUOlqY2aJa0Sn2Hac0zhheLXs/ICyuKY3ZQ4bB/qkvgkWZuSHO+jL+3YfPfMz8Tca5bdWQvg9VDHnMzdaTHt9mAx6jC5ZMqdsgxwblYmOFG1gqIQTpFVHHQwD1wwfUOF/Xpm9XBW0o3oS1QQ0p4yGl4XfITNKqyXgEP5B9/2jB/snpZjo0b2vpJzl+KMPVdwpsw1rPQ1IUR6tnUwHGXtcXYxL+2rx/E9o8CnkWFoa3Bzwb4agfnrFOc0htAYDj3m4wW/smP5MV5W8ppZOT9jQwdiMoj2Olp08J9PYTat0PuKJHVjx9VEVRLzhMZplJ+qoLHTtUv3HOVNNNNgpZDGe/tn7Q/rOp/SHFlrscQ1slW+lPxIzar9unIt+VO7xtGCM57bfmdjuAz2bQmFNCYib65XDi5iy1mI4lSvcO/uqpjXzqumDXrOibx4rBfdSo+pIxWrM1MbY/tpqEBNihVcM5JLlHYeBxnLhczkqM7CJRO7a3S/ZZzyaZwF8patLVzvY2mOVeJe9KzwbUnGFmtfIR5cuj6ED2mG2E4+j9H1IPSi7zO+oVer9pn3FjCq7CPL5m3IUfaRlVP7MeZp9aNxo/WhcWXPP+c+7mH2wnMrV+0tjqlj6vqSODtwne6bfgydcl7GW+6Pg663mXmupu5q6R0Kx3Imz3kXceOsK6nrp3X+Be5F23M74tQOrTT0HxeZPezn1w3pROuofm04vt9r5z63lzV9K9/ff3qef0vyLc+fSz5tWxk9ldoFcYawh4wryXlv/0yz2Da3y/PVF14WqJ5v8K15ujSm53K+vmtxgWFEeFTVVWi87yoEflXxuiVVmcX+F9Uzj5L6C4xj1pxh56sUlFHqk1F89zbUiNYxTntcRsXpOtegnnXWpGujGQ4/TicZudMdgtosKNsWp8WifQxyfZ7Le9ZawIT2qegsBbeSwATjemmUXZT0oM7bUY4ueROeA+lknuHPZWi/Y3J3w+GkDczelczugnWqYijRKvBwYkq6CqjZa273i9c/Q3RuVF4Lw3lsZXWtZb7qzyotQ90msxvkKlKybkNn13gORBbGKrhH0D/usV+ro9J+ap/UcXgFLJy+0bUc5O0bMd4xw4pnXjC3flM4t7ArZ8m0y0I7vaUzC5qVBa+/YLqAuhZEjYYqZ9EnVPew4ylTFpfE+UPOmLRnYrbThPFm2iffFy7Y51Hi7yfXTWq+lfZFvD+ZcV4qG+tGnWIQ0rPMNuTtlV06zMheZPzgwc95pbGKastDdUc6t4NVsC4bu5qanQrbFMgSorr+pm1I5g5JvPhXahcUQ8P+z3n+xJK434p4ejUunsqz9TqeYm2URVw+83wc9/jUV1iWxYSdG5ar+3NvLvI/VQdzuH6rchUWQ0K+3CXncp59nho3scJVXsCePy3M8z9T48gx/FFnESbufjidKj854WSgmHkv9uaEZ5LPivOZrTyBETTbxtNR6E9pn2zF4uqEU4E8kqrTp309J+Y5Ivf3lbOLK/u92QyfrzfP5f+3QUUb0hvV93Q0DGwHz2vbKJT/3wOsMXgMw/9K1Xevh6I1zj/UZy4jDxW5yh3DxuhjYi1ZYqSuyYrYOW95ejPUyf4BN6deVXjaY2BkYGAA4nmJKvLx/DZfGbjZORgwwL8rzC2sIkAGBwMTSDUAolQFewAAeNpjYGRgYK34V8DAwNzCwAAmGRlQQQIAUY4DXHjaY25hSGFuYWBgbmGcAMQ6EDZYDIph4mA5JDFkmlgMNguk5wRU7AQJ+k+QZhdON+igmceA6je89p+ggltOIIcbAMWSWj0AAHjaJZAtN0RRFIYfy2AwrMEw9zK4wxjz7Q7XJQqiIAiCIAiC4AcIgiD4AYIoiIIgiIIfIAiiKAqC4FmctZ61ztn77He/e8Pfef2nJyfb8gW9BcicQN+1PEH/pjzAwL38QHZLjuQSBmP5hCHfw4eQ8517h5FzGD2WN8gbGwtkV+5g/EzUm7C+cACTOzCVEX0UzRX1ENgjUCM0H1oTGpveh5k9MV6qyAvMtkRfczKvXmSvyL7RB5SvYCGBRX1VsvIs+l+6FT1WL0Tt6jcse6/lxZq6Xus30HAPDf83rW8+Qqsmztq2Z9t8x9V1nHulJHqP3V9svmusq7fVU1hTKzGe6H/dfaZqpu4zdf6N+Bc3GTmkeNpjYGRgYEhgsGHgZwABRgY0AAARpQCueNpjYGBgYTBjYGZgZOFkYGSQYGCAspkY+IA8CJsFyFKDstkYxBjsGLwZUhmKGUoYioB0DoMCgyVDBYMhgwVDEJCfzlAKFEsEyuFShSoOFQUADaIQSgAAAHjaY2BmAIP/cxhSgBQjAxoAAC6uAgQAAA==) format("woff"); }
+/* The page looks like the radio: its colours, its bitmap fonts, and one radio pixel = 2 px here,
+   so sizes and lines come in steps of 2. Long text stays in a normal font. */
 :root {
-  --bench: #e8ecee; --panel: #ffffff; --well: #f2f5f6; --ink: #16202a; --soft: #536370; --edge: #cbd4d9;
-  --blue: #0a5cc7; --blue-ink: #ffffff; --green: #14703a; --amber: #8f5600; --red: #b3261e;
-  --blue-wash: #e3eefc; --green-wash: #e0f2e6; --amber-wash: #fbefd9; --red-wash: #fbe6e4;
-  --case: #23282d;
-  --display: "DIN Alternate", Bahnschrift, "D-DIN", "Roboto Condensed", "Ubuntu Condensed", "Arial Narrow", system-ui, sans-serif;
+  --black: #000; --card: #000821; --bar: #101418; --ink: #fff; --text: #dfe3e8; --soft: #a5a2a5;
+  --hair: #393c39; --edge: #5a5d5a; --blue: #2192ff; --fill: #0b72d8; --cyan: #00d3e6;
+  --green: #00df31; --amber: #ffcb00; --red: #ff5a52; --key: #ceced0;
+  --big: "Kestrel 9x18", ui-monospace, Consolas, monospace;
+  --ui: "Kestrel 6x10", ui-monospace, Consolas, monospace;
+  --tiny: "Kestrel 5x8", ui-monospace, Consolas, monospace;
   --body: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
-  --code: ui-monospace, "SF Mono", Consolas, "DejaVu Sans Mono", monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bench: #1a2127; --panel: #242d34; --well: #1e262c; --ink: #e7edf0; --soft: #a3b2bc; --edge: #3b4851;
-    --blue: #7db4ff; --blue-ink: #0b1c30; --green: #6fd193; --amber: #f0b95a; --red: #ff9b92;
-    --blue-wash: #1f3550; --green-wash: #1d3a29; --amber-wash: #40321a; --red-wash: #472623;
-    --case: #0f1316;
-  }
 }
 * { box-sizing: border-box; }
-html { scrollbar-gutter: stable; }
-body { margin: 0; background: var(--bench); color: var(--ink); font: 16px/1.55 var(--body); }
-h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.15; margin: 0; text-wrap: balance; }
-h2 { font-size: 34px; }
-h3 { font-size: 20px; }
+html { scrollbar-gutter: stable; background: var(--black); scrollbar-color: var(--edge) var(--black); }
+body { margin: 0; background: var(--black); color: var(--text); font: 16px/1.55 var(--body); font-synthesis: none; }
+h1, h2, h3 { font-weight: 400; color: var(--ink); margin: 0; text-wrap: balance; }
+h1, h3 { font: 20px/26px var(--ui); }
+h2 { font: 36px/40px var(--big); }
 p { margin: 8px 0; max-width: 68ch; }
-ol, ul { margin: 8px 0; padding-left: 24px; max-width: 68ch; }
-li { margin: 5px 0; }
-a { color: var(--blue); }
-code { font: 0.88em var(--code); background: var(--well); border: 1px solid var(--edge); border-radius: 3px; padding: 1px 5px; overflow-wrap: anywhere; }
+ol, ul { margin: 8px 0; padding-left: 26px; max-width: 68ch; }
+li { margin: 6px 0; }
+ol > li::marker { font: 16px var(--tiny); color: var(--blue); }
+b { color: var(--ink); }
+a { color: var(--blue); text-underline-offset: 3px; }
+code { font: 16px/20px var(--tiny); color: var(--ink); border: 2px solid var(--edge); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+kbd { font: 16px/20px var(--tiny); color: #000; background: var(--key); padding: 2px 5px; white-space: nowrap; }
 .soft { color: var(--soft); }
 .small { font-size: 14px; }
+::selection { background: var(--fill); color: var(--ink); }
 .hidden { display: none !important; }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-button { font: 600 15px/1.2 var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 11px 16px; cursor: pointer; }
-button:hover:not(:disabled) { border-color: var(--blue); }
-button.main { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
-button.main:hover:not(:disabled) { filter: brightness(1.1); }
-button.link { background: none; border: 0; padding: 4px 0; color: var(--blue); text-decoration: underline; font-weight: 500; }
-button:disabled { opacity: .5; cursor: not-allowed; }
-select { font: 15px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 9px 10px; }
-input[type=file] { font: 14px var(--body); max-width: 100%; }
-input[type=checkbox], input[type=radio] { width: 18px; height: 18px; accent-color: var(--blue); flex: none; margin: 3px 0 0; }
+button, select, ::file-selector-button { font: 20px/24px var(--ui); color: var(--ink); background: var(--card); border: 2px solid var(--edge); border-radius: 4px; padding: 8px 14px; }
+button { cursor: pointer; text-align: center; }
+button:hover:not(:disabled), select:hover { border-color: var(--blue); }
+button:active:not(:disabled) { background: var(--fill); }
+button.main { background: var(--fill); border-color: var(--blue); }
+button.main:hover:not(:disabled) { border-color: var(--ink); }
+button.link { background: none; border: 0; padding: 4px 0; color: var(--blue); text-decoration: underline; }
+button:disabled { color: #8a8a8a; background: var(--black); border-color: var(--hair); cursor: not-allowed; }
+select { appearance: none; padding-right: 34px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' fill='%232192ff'%3E%3Cpath d='M0 0h14v2h-2v2h-2v2H8v2H6V6H4V4H2V2H0z'/%3E%3C/svg%3E") no-repeat right 12px center; max-width: 100%; }
+option { background: #000; color: #fff; }
+input[type=file] { font: 14px var(--body); color: var(--soft); max-width: 100%; }
+::file-selector-button { margin-right: 12px; cursor: pointer; }
+input[type=checkbox] { appearance: none; width: 20px; height: 20px; border: 2px solid var(--soft); border-radius: 2px; background: var(--black); flex: none; margin: 2px 0 0; cursor: pointer; }
+input[type=checkbox]:checked { border-color: var(--blue); background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23fff'%3E%3Cpath d='M12 2h2v4h-2v2h-2v2H8v2H6v2H4v-2H2V8h2v2h2V8h2V6h2V4h2z'/%3E%3C/svg%3E") center no-repeat; }
+input[type=checkbox]:disabled { opacity: .55; cursor: not-allowed; }
 
-header { background: var(--panel); border-bottom: 1px solid var(--edge); }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-header .wrap { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px; }
-header h1 { font-size: 26px; }
-header .what { color: var(--soft); font-size: 15px; }
-#port { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 15px; }
-#portText::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--soft); margin-right: 8px; }
-#port.on #portText::before { background: var(--green); border-color: var(--green); }
-#port.lost #portText::before { background: var(--red); border-color: var(--red); }
+/* Title bar over a blue line, as on every screen of the radio */
+header { border-bottom: 2px solid var(--blue); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+header .wrap { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+header .what { color: var(--soft); font: 20px/26px var(--ui); }
+header .what .relTag { color: var(--blue); }
+#port { margin-left: auto; display: flex; align-items: center; gap: 14px; font: 20px/26px var(--ui); color: var(--soft); }
+#portText::before { content: ""; display: inline-block; width: 12px; height: 12px; border: 2px solid var(--soft); margin-right: 10px; }
+#port.on #portText { color: var(--green); } #port.on #portText::before { background: var(--green); border-color: var(--green); }
+#port.lost #portText { color: var(--red); } #port.lost #portText::before { background: var(--red); border-color: var(--red); }
 
-nav { background: var(--panel); border-bottom: 1px solid var(--edge); position: sticky; top: 0; z-index: 3; }
-nav .wrap { display: flex; overflow-x: auto; gap: 4px; }
-nav button { background: none; border: 0; border-radius: 0; border-bottom: 4px solid transparent; padding: 13px 14px 10px; white-space: nowrap; color: var(--soft); display: flex; gap: 8px; align-items: center; }
-nav button[aria-current=step] { color: var(--ink); border-bottom-color: var(--blue); }
-nav .n { display: inline-grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; border: 2px solid currentColor; font-size: 13px; }
-nav .done .n { background: var(--green); border-color: var(--green); color: var(--panel); }
-nav .gap { width: 1px; background: var(--edge); margin: 10px 10px; flex: none; }
+/* The steps are the radio's settings tiles: a quiet label, a big value, the current one filled */
+nav { background: var(--black); position: sticky; top: 0; z-index: 3; }
+nav .wrap { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+nav button { text-align: left; border-color: var(--hair); padding: 5px 10px 3px; font: 36px/38px var(--big); }
+nav .n { display: block; font: 16px/18px var(--tiny); color: var(--soft); }
+nav .done .n { color: var(--green); }
+nav button[aria-current=step] { background: var(--fill); border-color: var(--blue); }
+nav button[aria-current=step] .n { color: var(--ink); }
 
-.bench { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 40px; padding-top: 32px; padding-bottom: 72px; align-items: start; }
-.radio { position: sticky; top: 84px; }
-.case { background: var(--case); border-radius: 14px 14px 8px 8px; padding: 18px 18px 22px; }
-.lcd { background: #000; color: #fff; aspect-ratio: 5 / 4; border-radius: 3px; overflow: hidden; display: grid; place-content: center; text-align: center; font: 700 19px/1.5 var(--code); }
-.lcd img { width: 100%; height: 100%; display: block; }
-.radio h3 { margin-top: 16px; font-size: 18px; }
-.radio p { font-size: 15px; margin: 6px 0; }
+.bench { display: grid; grid-template-columns: 344px minmax(0, 1fr); gap: 48px; padding-top: 28px; padding-bottom: 72px; align-items: start; }
+
+/* The radio: 344 px wide so that its 160 x 128 screen is shown at exactly twice its size */
+.case { position: relative; width: 344px; margin-top: 44px; padding: 10px; background: #15181b; border: 2px solid #33383c; border-radius: 14px 14px 20px 20px; }
+.case::before, .case::after { content: ""; position: absolute; bottom: 100%; background: #15181b; border: 2px solid #33383c; border-bottom: 0; border-radius: 6px 6px 0 0; }
+.case::before { left: 26px; width: 74px; height: 26px; } .case::after { right: 40px; width: 58px; height: 16px; }
+.lcd { background: #000; color: #fff; width: 320px; height: 256px; overflow: hidden; display: grid; place-content: center; text-align: center; font: 36px/44px var(--big); }
+.lcd img { width: 320px; height: 256px; display: block; image-rendering: pixelated; }
+.sides { position: absolute; right: 100%; top: 84px; display: grid; gap: 10px; }
+.sides i { width: 10px; height: 44px; background: #15181b; border: 2px solid #33383c; border-right: 0; border-radius: 4px 0 0 4px; }
+.front { display: grid; grid-template-columns: 72px 1fr 72px; gap: 12px; align-items: end; margin: 14px 6px 10px; height: 74px; }
+.front div { display: grid; align-content: space-between; height: 100%; }
+.front i, .keys i { font: 16px/24px var(--tiny); text-align: center; border-radius: 4px; color: #fff; }
+.front i { background: #24425f; } .front i:first-child { background: #7a3d1c; } .front .scan { background: #7a5a1c; align-self: end; }
+.grille { height: 100%; background: radial-gradient(circle, #000 0 2px, transparent 3px) 0 0 / 12px 12px; }
+.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 6px 8px; }
+.keys i { font: 20px/28px var(--ui); background: #000; border: 2px solid #24282b; }
+.keys .ok, .keys .no { font: 16px/28px var(--tiny); }
+.keys .ok { color: var(--green); } .keys .no { color: var(--red); }
+.case[data-hold="8"] .k8, .case[data-hold=side] .sides i { background: var(--amber); border-color: var(--amber); color: #000; }
+.radio p { font-size: 15px; margin: 4px 0 0; min-height: 47px; }
 
 section.page { display: none; }
 section.page.active { display: block; }
-.lead { font-size: 18px; margin: 10px 0 22px; }
-.block { background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; padding: 20px 22px; margin: 0 0 18px; }
+.lead { font-size: 18px; margin: 12px 0 24px; }
+.block { background: var(--card); border: 2px solid var(--hair); border-radius: 4px; padding: 16px 20px 20px; margin: 0 0 16px; }
+.block:focus-within { border-color: var(--blue); }
 .block > h3 { margin-bottom: 6px; }
 .row { display: flex; gap: 10px 12px; align-items: center; flex-wrap: wrap; margin: 14px 0 0; }
-.pick { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 10px 0; }
-.pick label, .tick { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
-.note { border-radius: 6px; padding: 12px 16px; margin: 14px 0 0; background: var(--blue-wash); }
-.note.ok { background: var(--green-wash); } .note.warn { background: var(--amber-wash); } .note.bad { background: var(--red-wash); }
+.row > label { display: flex; gap: 10px; }
+.tick { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.pick label { font: 20px/24px var(--ui); color: var(--soft); padding: 8px 14px; border: 2px solid var(--edge); border-radius: 4px; cursor: pointer; position: relative; }
+.pick label:hover { border-color: var(--blue); }
+.pick label:has(:checked) { background: var(--fill); border-color: var(--blue); color: var(--ink); }
+.pick label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pick input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.note { background: var(--black); border: 2px solid var(--blue); border-radius: 4px; padding: 10px 16px; margin: 16px 0 0; }
+.note.ok { border-color: var(--green); } .note.warn { border-color: var(--amber); } .note.bad { border-color: var(--red); }
 .note p:first-child { margin-top: 0; } .note p:last-child { margin-bottom: 0; }
-ul.long { max-height: 220px; overflow-y: auto; }
 .note:empty { display: none; }
-.verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
-.verdict > div { border-radius: 6px; padding: 14px 16px; }
-.verdict .yes { background: var(--green-wash); } .verdict .no { background: var(--red-wash); }
+ul.long { max-height: 220px; overflow-y: auto; }
+.verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.verdict > div { background: var(--black); border: 2px solid var(--green); border-radius: 4px; padding: 10px 16px 14px; }
+.verdict .no { border-color: var(--red); }
+.verdict code { white-space: nowrap; }
+.verdict b { font: 20px/30px var(--ui); color: var(--green); } .verdict .no b { color: var(--red); }
 
-.checks { list-style: none; padding: 0; margin: 12px 0 0; max-width: none; }
-.checks li { padding: 10px 0; border-top: 1px solid var(--edge); margin: 0; display: flex; gap: 10px; }
+.checks { list-style: none; padding: 0; margin: 10px 0 0; max-width: none; }
+.checks li { padding: 9px 0; border-top: 2px solid var(--hair); margin: 0; display: flex; gap: 12px; }
 .checks li:first-child { border-top: 0; }
-.mark { flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; border: 2px solid var(--soft); display: grid; place-items: center; font: 700 11px/1 var(--body); }
-.mark.ok { background: var(--green); border-color: var(--green); color: var(--panel); }
-.mark.ok::after { content: "✓"; }
+.mark { flex: none; width: 20px; height: 20px; margin-top: 2px; border: 2px solid var(--edge); border-radius: 50%; }
+.mark.ok { background: var(--green); border-color: var(--green); }
 
-.table { overflow-x: auto; margin-top: 14px; }
-.table.tall { max-height: 400px; overflow-y: auto; border: 1px solid var(--edge); border-radius: 6px; }
-table { width: 100%; border-collapse: collapse; font-size: 15px; }
-th { text-align: left; font-weight: 600; color: var(--soft); font-size: 14px; background: var(--well); position: sticky; top: 0; }
-th, td { padding: 8px 10px; border-bottom: 1px solid var(--edge); vertical-align: top; }
-td.num { font-variant-numeric: tabular-nums; }
-.good { color: var(--green); font-weight: 600; } .careful { color: var(--amber); font-weight: 600; } .wrong { color: var(--red); font-weight: 600; }
+.table { overflow-x: auto; margin-top: 16px; }
+.table.tall { max-height: 440px; overflow-y: auto; border: 2px solid var(--hair); }
+table { width: 100%; border-collapse: collapse; font: 16px/22px var(--tiny); color: var(--ink); background: var(--black); }
+th { text-align: left; font-weight: 400; color: var(--soft); background: var(--black); position: sticky; top: 0; box-shadow: inset 0 -2px var(--blue); z-index: 1; }
+th, td { padding: 6px 8px; vertical-align: top; }
+td input[type=checkbox] { margin: 0; display: block; }
+#appTable td.num { font: 20px/22px var(--ui); } #appTable .pos { display: inline-block; width: 36px; text-align: right; }
+#appTable td.num .soft:not(.pos) { font: 16px/22px var(--tiny); }
+tbody tr:hover, tbody tr:hover :is(.soft, .link, .good, .careful, .wrong) { background: var(--fill); color: var(--ink); }
+.good { color: var(--green); } .careful { color: var(--amber); } .wrong { color: var(--red); }
 
-dialog { background: var(--panel); color: var(--ink); border: 0; border-radius: 12px; padding: 0; width: min(600px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); box-shadow: 0 24px 80px rgb(0 0 0 / .45); }
-dialog::backdrop { background: rgb(10 16 20 / .72); }
-#job .top { background: var(--case); color: #fff; padding: 22px 26px; }
-#job .top h2 { font-size: 26px; }
-#jobStep { margin: 6px 0 0; color: #c8d3da; }
+/* Popups have a blue border, progress is the S-meter's staircase */
+dialog { background: var(--black); color: var(--text); border: 2px solid var(--blue); border-radius: 4px; padding: 0; width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); }
+dialog::backdrop { background: rgb(0 0 0 / .8); }
+dialog .top { background: var(--card); padding: 18px 24px 16px; border-bottom: 2px solid var(--hair); }
+#jobStep { margin: 6px 0 0; font: 20px/26px var(--ui); color: var(--cyan); }
 #jobStep:empty { display: none; }
-#jobMeter { height: 26px; margin-top: 14px; background: repeating-linear-gradient(90deg, #3a4249 0 9px, transparent 9px 12px); }
-#jobMeter div { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #00d84a 0 9px, transparent 9px 12px); transition: width .15s linear; }
-#jobMeter.stopped div { background: repeating-linear-gradient(90deg, #ff9d2e 0 9px, transparent 9px 12px); }
-#jobBody { padding: 18px 26px 4px; overflow-wrap: anywhere; }
-#jobActions { padding: 8px 26px 24px; display: flex; flex-wrap: wrap; gap: 10px; }
+#jobMeter { height: 56px; margin-top: 16px; background: var(--hair); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 99 28' preserveAspectRatio='none'%3E%3Cpath d='M0 28h4v-2h-4zM5 28h4v-3h-4zM10 28h4v-5h-4zM15 28h4v-6h-4zM20 28h4v-7h-4zM25 28h4v-9h-4zM30 28h4v-10h-4zM35 28h4v-12h-4zM40 28h4v-13h-4zM45 28h4v-14h-4zM50 28h4v-16h-4zM55 28h4v-17h-4zM60 28h4v-18h-4zM65 28h4v-20h-4zM70 28h4v-21h-4zM75 28h4v-23h-4zM80 28h4v-24h-4zM85 28h4v-25h-4zM90 28h4v-27h-4zM95 28h4v-28h-4z'/%3E%3C/svg%3E") 0 0 / 100% 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 99 28' preserveAspectRatio='none'%3E%3Cpath d='M0 28h4v-2h-4zM5 28h4v-3h-4zM10 28h4v-5h-4zM15 28h4v-6h-4zM20 28h4v-7h-4zM25 28h4v-9h-4zM30 28h4v-10h-4zM35 28h4v-12h-4zM40 28h4v-13h-4zM45 28h4v-14h-4zM50 28h4v-16h-4zM55 28h4v-17h-4zM60 28h4v-18h-4zM65 28h4v-20h-4zM70 28h4v-21h-4zM75 28h4v-23h-4zM80 28h4v-24h-4zM85 28h4v-25h-4zM90 28h4v-27h-4zM95 28h4v-28h-4z'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+#jobMeter div { height: 100%; width: 0; background: var(--green); transition: width .15s linear; }
+#jobMeter.stopped div { background: var(--amber); }
+.scale { display: flex; justify-content: space-between; font: 16px/20px var(--tiny); color: var(--soft); margin-top: 4px; }
+#jobMeter.hidden + .scale { display: none; }
+#jobBody { padding: 14px 24px 4px; overflow-wrap: anywhere; }
+#jobActions { padding: 10px 24px 22px; display: flex; flex-wrap: wrap; gap: 10px; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#chFind, .fields input:not([type=checkbox]), .fields select { font: 15px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 10px; }
-#chTable tbody tr { cursor: pointer; } #chTable tbody tr:hover { background: var(--well); } #chTable tr.fresh { background: var(--blue-wash); }
-#chTable td button { padding: 0; } #chNone { padding: 12px; margin: 0; }
-:is(#editor, #bulk) .top { background: var(--case); color: #fff; padding: 20px 26px; } :is(#editor, #bulk) .top h2 { font-size: 26px; }
-.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; padding: 20px 26px 6px; }
-.fields > div > label:not(.tick) { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+#chFind, .fields input:not([type=checkbox]) { appearance: none; font: 20px/24px var(--ui); color: var(--ink); background: var(--black); border: 2px solid var(--edge); border-radius: 4px; padding: 8px 10px; }
+#chFind:focus, .fields input:focus, .fields select:focus { border-color: var(--blue); outline: 0; }
+::placeholder { color: var(--soft); opacity: 1; }
+#chTable tbody tr { cursor: pointer; } #chTable tr.fresh { background: #06294f; }
+#chTable :is(th, td) { padding: 6px 5px; } #chTable td { white-space: nowrap; } #chTable td button { padding: 0; font: inherit; } #chNone { padding: 12px; margin: 0; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; padding: 18px 24px 6px; }
+.fields > div > label:not(.tick) { display: block; font: 16px/22px var(--tiny); color: var(--soft); margin-bottom: 2px; }
 .fields input:not([type=checkbox]), .fields select { width: 100%; } .fields [aria-invalid=true] { border-color: var(--red) !important; }
 .err { color: var(--red); font-size: 14px; margin: 4px 0 0; } .err:empty { display: none; }
 .ticks { display: grid; gap: 10px; align-content: start; }
-.foot { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 26px 24px; } .del { margin-left: auto; color: var(--red); }
-.wide { grid-column: 1 / -1; max-height: 130px; overflow-y: auto; } .sel { width: 34px; padding-right: 0; } .sel input { margin: 2px 0 0; display: block; }
+.foot { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 24px 22px; } .del { margin-left: auto; color: var(--red); }
+.wide { grid-column: 1 / -1; max-height: 130px; overflow-y: auto; } .sel { width: 36px; }
 
-footer { border-top: 1px solid var(--edge); background: var(--panel); }
+/* The hint bar */
+footer { background: var(--bar); }
 footer .wrap { padding-top: 14px; padding-bottom: 20px; }
-summary { cursor: pointer; font-weight: 600; }
-#log { max-height: 240px; overflow: auto; font: 13px/1.5 var(--code); white-space: pre-wrap; background: var(--well); border: 1px solid var(--edge); border-radius: 6px; padding: 10px 12px; margin: 10px 0; }
-#sim { background: var(--amber-wash); font-size: 14px; }
+summary { cursor: pointer; font: 20px/26px var(--ui); color: var(--ink); }
+#log { max-height: 240px; overflow: auto; font: 13px/1.5 ui-monospace, "SF Mono", Consolas, "DejaVu Sans Mono", monospace; white-space: pre-wrap; background: var(--black); border: 2px solid var(--hair); padding: 10px 12px; margin: 10px 0; }
+#sim { color: var(--ink); border-bottom: 2px solid var(--amber); font-size: 14px; }
 #sim .wrap { display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
-#sim select { padding: 5px 8px; font-size: 14px; }
+#sim b { color: var(--amber); } #sim select { padding: 3px 34px 3px 8px; font: 16px/20px var(--tiny); }
 
-@media (max-width: 860px) {
+@media (max-height: 860px) { .radio { position: static; } }
+@media (min-width: 1181px) and (min-height: 861px) { .radio { position: sticky; top: 102px; } }
+@media (max-width: 1180px) {
+  nav button { font: 20px/26px var(--ui); }
+  .bench { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 12px; }
+  .radio { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; align-items: start; margin-left: 10px; }
+  .case { order: -1; width: 180px; padding: 8px; margin: 0; border-radius: 10px; }
+  .case::before, .case::after, .front, .keys { display: none; }
+  .lcd, .lcd img { width: 160px; height: 128px; } .lcd { font: 20px/26px var(--ui); }
+  .sides { top: 26px; } .sides i { height: 32px; }
+}
+@media (max-width: 720px) {
   .wrap { padding-left: 16px; padding-right: 16px; }
-  .bench { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 20px; }
-  .radio { position: static; display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: start; }
-  .radio h3 { margin-top: 0; }
-  .case { padding: 9px 9px 12px; border-radius: 9px 9px 5px 5px; }
-  .lcd { font-size: 10px; }
-  h2 { font-size: 28px; }
-  .block { padding: 16px; }
+  nav { position: static; } nav .wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  nav button { padding: 5px 8px 3px; }
+  h2 { font: 20px/26px var(--ui); } .lead { font-size: 16px; margin: 8px 0 18px; }
+  .radio { grid-template-columns: 180px minmax(0, 1fr); gap: 14px; }
+  .block { padding: 12px 14px 16px; }
   .verdict { grid-template-columns: 1fr; }
-  .fields { gap: 12px; padding: 16px 16px 4px; } :is(#editor, #bulk) .top { padding: 16px; } .foot { padding: 14px 16px 18px; } #chFind { width: 100%; }
+  .fields { gap: 12px; padding: 14px 16px 4px; } dialog .top { padding: 14px 16px; } .foot { padding: 14px 16px 18px; } #chFind { width: 100%; }
+  #jobBody { padding: 12px 16px 4px; } #jobActions { padding: 8px 16px 18px; }
   #port { margin-left: 0; }
 }
+@media (max-width: 460px) { .fields { grid-template-columns: 1fr; } .fields > div:empty { display: none; } .radio { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
 </style>
 </head>
 <body>
@@ -168,24 +220,25 @@ summary { cursor: pointer; font-weight: 600; }
 </div></div>
 <header><div class="wrap">
   <h1>Kestrel flash tool</h1>
-  <span class="what">for the Baofeng UV-5RM, release <span class="relTag"></span></span>
+  <span class="what"><span class="relTag"></span> for the Baofeng <span style="white-space:nowrap">UV-5RM</span></span>
   <div id="port" role="status"><span id="portText">Cable not connected</span>
     <button id="connectBtn" class="main">Connect cable</button><button id="disconnectBtn" class="hidden">Disconnect</button></div>
 </div></header>
 <nav aria-label="Steps"><div class="wrap" id="tabs">
-  <button data-page="check"><span class="n">1</span>Check</button>
-  <button data-page="backup"><span class="n">2</span>Back up</button>
-  <button data-page="firmware"><span class="n">3</span>Firmware</button>
-  <button data-page="apps"><span class="n">4</span>Apps</button>
-  <span class="gap"></span>
-  <button data-page="channels">Channels</button>
-  <button data-page="screen">Settings</button>
+  <button data-page="check"><span class="n">Step 1</span>Check</button>
+  <button data-page="backup"><span class="n">Step 2</span>Back up</button>
+  <button data-page="firmware"><span class="n">Step 3</span>Firmware</button>
+  <button data-page="apps"><span class="n">Step 4</span>Apps</button>
+  <button data-page="channels"><span class="n">Any time</span>Channels</button>
+  <button data-page="screen"><span class="n">Any time</span>Settings</button>
 </div></nav>
 
 <div class="wrap bench">
 <aside class="radio" aria-label="What the radio should show">
-  <div class="case"><div class="lcd" id="lcd"></div></div>
   <div><h3 id="lcdTitle"></h3><p id="lcdText" class="soft"></p></div>
+  <div class="case" id="case"><div class="sides" aria-hidden="true"><i></i><i></i></div><div class="lcd" id="lcd"></div>
+    <div class="front" aria-hidden="true"><div><i>VFO/MR</i><i>A/B</i></div><span class="grille"></span><i class="scan">[-]</i></div>
+    <div class="keys" aria-hidden="true"><i class="ok">MENU</i><i>&#9650;</i><i>&#9660;</i><i class="no">EXIT</i><i>1</i><i>2</i><i>3</i><i>*</i><i>4</i><i>5</i><i>6</i><i>0</i><i>7</i><i class="k8">8</i><i>9</i><i>#</i></div></div>
 </aside>
 <main>
 <div id="noSerial" class="note bad hidden" style="margin:0 0 18px"></div>
@@ -197,7 +250,7 @@ summary { cursor: pointer; font-weight: 600; }
     firmware, so check before you start.</p>
   <div class="block">
     <h3>Read the hardware screen</h3>
-    <ol><li>Turn the radio off.</li><li>Hold <b>8</b> and turn it on.</li><li>Read the screen, then turn the radio off without pressing anything else.</li></ol>
+    <ol><li>Turn the radio off.</li><li>Hold <kbd>8</kbd> and turn it on.</li><li>Read the screen, then turn the radio off without pressing anything else.</li></ol>
     <div class="verdict">
       <div class="yes"><b>Go ahead</b><br><code>5RHNRF B</code> with <code>V0.07</code>, or <code>5RHNRFB-YP07</code> on one line.</div>
       <div class="no"><b>Stop here</b><br>Anything else. Kestrel may start but not receive or transmit.</div>
@@ -273,7 +326,7 @@ summary { cursor: pointer; font-weight: 600; }
     <h3>Install</h3>
     <div class="row"><button id="appReadBtn">See what's installed</button><button id="appAllBtn">Select all</button><button id="appNoneBtn">Select none</button></div>
     <div class="row"><label><input type="checkbox" id="appKeep" checked> Keep the order of the apps on the radio</label></div>
-    <p class="soft small"><b>Settings is always installed, first in the app list</b>, so <b>MENU</b>, then <b>1</b> opens it. You need it to
+    <p class="soft small"><b>Settings is always installed, first in the app list</b>, so <kbd>MENU</kbd>, then <kbd>1</kbd> opens it. You need it to
       set up the radio. If another app is first now, it moves to another place.</p>
     <p class="soft small">Places 17 and up need Kestrel 2.0 or later. They're in the part of the memory chip where the factory firmware kept
       its Chinese font, which Kestrel doesn't use. An app installed there overwrites that part of the font.</p>
@@ -371,7 +424,8 @@ summary { cursor: pointer; font-weight: 600; }
 </form></dialog>
 <dialog id="job" closedby="none" aria-labelledby="jobTitle">
   <div class="top"><h2 id="jobTitle"></h2><p id="jobStep" role="status"></p>
-    <div id="jobMeter" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><div></div></div></div>
+    <div id="jobMeter" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+    <div class="scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 %</span></div></div>
   <div id="jobBody"></div>
   <div id="jobActions"></div>
 </dialog>
@@ -1285,18 +1339,18 @@ async function job(title, opts, fn) {
 
 // ---------------------------------------------------------------------------------------------
 // Pages, and the radio's screen beside them
-const LCD_MAIN = '<img alt="Kestrel main screen" src="data:image/png;base64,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">';
+const LCD_MAIN = '<img alt="Kestrel main screen" src="data:image/png;base64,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">';
 let kind = store.get("kind") || "stock";
 const LCD = {
-  check: ["5RHNRF B<br>VER:V0.07<br>FACTORY", "The screen to look for", "Hold 8 while turning the radio on. These lines mean Kestrel fits it."],
-  stock: ["<span style='color:#8a949b'>normal<br>screen</span>", "Radio on, as usual", "Leave it at its normal frequency screen, not in a menu."],
+  check: ["5RHNRF B<br>VER:V0.07<br>FACTORY", "The screen to look for", "Hold 8 while turning the radio on. These lines mean Kestrel fits it.", "8"],
+  stock: ["<span class='soft'>normal<br>screen</span>", "Radio on, as usual", "Leave it at its normal frequency screen, not in a menu."],
   main: [LCD_MAIN, "Radio on, at its main screen", "Not in a menu or an app. It shows PROGRAMMING while this page talks to it, then restarts."],
-  black: ["", "A black screen", "That's flash mode: both small side buttons held while turning the radio on. If anything shows, start over."],
+  black: ["", "A black screen", "That's flash mode: both small side buttons held while turning the radio on. If anything shows, start over.", "side"],
 };
 let page = "check";
 function renderLcd() {
-  const [scr, title, text] = LCD[page === "firmware" ? "black" : page === "check" ? "check" : page === "backup" && kind === "stock" ? "stock" : "main"];
-  $("lcd").innerHTML = scr; $("lcdTitle").textContent = title; $("lcdText").textContent = text;
+  const [scr, title, text, hold] = LCD[page === "firmware" ? "black" : page === "check" ? "check" : page === "backup" && kind === "stock" ? "stock" : "main"];
+  $("lcd").innerHTML = scr; $("lcdTitle").textContent = title; $("lcdText").textContent = text; $("case").dataset.hold = hold || ""; // the keys to hold light up
 }
 function go(p) {
   page = p;
@@ -1304,7 +1358,7 @@ function go(p) {
   document.querySelectorAll("section.page").forEach(s => s.classList.toggle("active", s.id === "page-" + p));
   renderLcd(); window.scrollTo(0, 0);
 }
-function stepDone(p) { const b = document.querySelector(`#tabs button[data-page=${p}]`); b.classList.add("done"); b.querySelector(".n").textContent = "✓"; }
+function stepDone(p) { const b = document.querySelector(`#tabs button[data-page=${p}]`); b.classList.add("done"); b.querySelector(".n").textContent = "Done"; }
 function note(id, html, cls = "") { $(id).className = "note " + cls; $(id).innerHTML = html; }
 
 // ---------------------------------------------------------------------------------------------
@@ -1462,7 +1516,7 @@ function renderApps() {
     const r = onRadio[s], label = APP_LABELS[s] || "Empty";
     if (s >= USUAL_SLOTS && !a && !r) return ""; // the places after the release's own show only when something is there
     return `<tr><td><input type="checkbox" data-slot="${s}" aria-label="Install ${esc(a ? a.name : label)}" ${a && s ? "" : "disabled"} ${selected.has(s) ? "checked" : ""}></td>
-      <td class="num">${s + 1}. ${esc(a ? a.name : r ? r.name : label)}${s ? "" : ' <span class="soft">always first</span>'}</td>
+      <td class="num"><span class="pos soft">${s + 1}.</span> ${esc(a ? a.name : r ? r.name : label)}${s ? "" : ' <span class="soft">always first</span>'}</td>
       <td>${r === undefined ? '<span class="soft">not read</span>' : r === null ? '<span class="soft">Empty</span>' : r.failed ? '<span class="wrong">not installed</span>' : r.same ? '<span class="good">up to date</span>' : a && r.same === false ? `<span class="careful">${r.name === a.name ? "different version" : esc(r.name) + ", another app"}</span>` : esc(r.name)}</td>
       <td>${a ? `${esc(a.file)}` : '<span class="soft">none</span>'}</td></tr>`;
   }).join("");
@@ -1571,7 +1625,7 @@ async function installSettings(ctx) {
     await sessions(ctx, c => writeApps(ctx, c, st, run));
     if (run.bad.length) throw new Error("it read back wrong three times");
     onRadio[0] = { name: newApps[0].name, same: true }; selected.delete(0);
-    return `<p>The Settings app is installed too: press <b>MENU</b>, then <b>1</b>.</p>${st.text}<p>Now choose the other apps.</p>`;
+    return `<p>The Settings app is installed too: press <kbd>MENU</kbd>, then <kbd>1</kbd>.</p>${st.text}<p>Now choose the other apps.</p>`;
   } catch (e) {
     log(`Settings: ${e.message}`);
     return `<p><b>The Settings app isn't installed yet</b> (${esc(e.message)}). You need it to set up the radio. It's always included when you install apps, so do that next.</p>`;
