@@ -12,6 +12,10 @@ test = false
 bench = false
 
 [features]
+# UV-5G Plus / GM-5RH ("5RHL" boards, AT1846S RF chip). Receive only.
+at1846s = []
+# Adds transmit to the above. Never tested on a radio.
+at1846s-tx = ["at1846s"]
 default = []
 
 [dependencies]

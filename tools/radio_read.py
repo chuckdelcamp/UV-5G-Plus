@@ -7,7 +7,11 @@ import os, struct, sys, time
 import serial
 
 PORT, OUT = sys.argv[1], sys.argv[2]
-IDENT = b"PROGRAMBFNORMALU"
+# A GMRS radio (UV-5G Plus, GM-5RH) on factory firmware answers another ident:
+#   radio_read.py PORT OUT gmrs
+# That also saves the factory calibration (0xF000-0xF2FF) as OUT.cal.
+GMRS = sys.argv[3:] == ["gmrs"]
+IDENT = b"PROGRAMBFGMRS05U" if GMRS else b"PROGRAMBFNORMALU"
 MAGICS = [(b"\x46", 16), (b"\x4d", 15),
           (b"\x53\x45\x4E\x44\x21\x05\x0D\x01\x01\x01\x04\x11\x08\x05"
            b"\x0D\x0D\x01\x11\x0F\x09\x12\x09\x10\x04\x00", 1)]
@@ -63,5 +67,17 @@ try:
     with open(OUT, "wb") as f:
         f.write(data)
     print("read", len(data), "bytes ->", OUT)
+    if GMRS:
+        cal = bytearray()
+        for addr in range(0xF000, 0xF300, BLOCK):
+            send(struct.pack(">BHB", 0x52, addr, BLOCK))
+            d = s.read(BLOCK + 4)
+            if len(d) != BLOCK + 4:
+                raise SystemExit(f"Calibration: short read at {addr:#06x}. The channel backup above is fine.")
+            cal += d[4:]
+        # Saved as sent: how (and whether) the radio masks this area isn't known.
+        with open(OUT + ".cal", "wb") as f:
+            f.write(cal)
+        print("read", len(cal), "calibration bytes ->", OUT + ".cal")
 finally:
     s.close()

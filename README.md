@@ -47,6 +47,7 @@ This firmware fits only one hardware version. Radios that look the same can have
 | Screen says | What to do |
 |---|---|
 | `5RHNRF B` (or `5RHNRF-B`), then `V0.07`, then `FACTORY`; or `5RHNRFB-YP07` on one line | Right hardware, carry on. Kestrel is developed on a radio that shows the first form |
+| `5RHL` (UV-5G Plus, GM-5RH) | Not this firmware: see the experimental [UV-5G Plus build](docs/UV-5G-PLUS.md) |
 | Anything else | **Don't flash it.** It may boot but not transmit or receive |
 
 ## Main screen
@@ -163,6 +164,7 @@ two digits for 10–24. Details and keys are in
 | 21 | 2 2 | Timer | A stopwatch with laps and a countdown, once or repeating |
 | 22 | 2 3 | Radio guide | Q codes, spelling alphabet, Morse, signal reports, useful frequencies, this radio's keys |
 | 23 | 2 4 | Snake | The game |
+| 24 | 2 5 | GMRS | The 22 US GMRS / FRS channels on one screen, with repeater inputs. Receive only |
 
 **Settings always goes first** (slot 0): you need it to set up the radio, and **MENU**, **1** opens it. The web
 flasher installs it there by itself. The other apps can go in any order. There are 32 places, so eight are free for apps

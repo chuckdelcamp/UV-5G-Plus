@@ -978,6 +978,11 @@ impl<'a> Radio<'a> {
         self.cfg.wide_band = wide;
         self.assert_band(syst, Self::band_of(freq_hz));
         self.fd6818.set_frequency_hz(syst, freq_hz);
+        #[cfg(feature = "at1846s")]
+        if !self.fd6818.bandwidth_is(wide) {
+            self.fd6818.set_wide_bandwidth(syst, wide);
+        }
+        #[cfg(not(feature = "at1846s"))]
         self.fd6818.set_wide_bandwidth(syst, wide);
         self.fd6818.rx_on(syst);
     }
@@ -985,6 +990,10 @@ impl<'a> Radio<'a> {
     #[must_use]
     /// Never in the airband, whatever the TX range setting or the mode.
     pub fn enter_tx(&mut self, syst: &mut SYST) -> bool {
+        #[cfg(feature = "at1846s")]
+        if !fd6818b::tx_band_ok(self.cfg.tx_freq_hz) {
+            return false;
+        }
         if !self.tx_allowed.allows(self.cfg.tx_freq_hz)
             || is_airband(self.cfg.tx_freq_hz)
             || self.cfg.modulation != Modulation::Fm

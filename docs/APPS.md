@@ -267,3 +267,14 @@ game sound or the radio. The best score of each kind of game is kept.
 
 Calculator, Radio calc, Timer and Radio guide keep receiving on the main screen's frequency while they're open.
 Snake does too when its sound is off.
+
+## 24. GMRS
+
+<img src="screenshots/gmrs.png" width="240" alt="GMRS">
+
+The PMR446 app for the US: the 22 GMRS / FRS channels on one screen. Receive only, so PTT does nothing here.
+Channels 1–14 are narrow, 15–22 (repeaters) wide.
+
+- **UP / DOWN** or **1–22** channel, **\*** scan
+- **A/B** on 15–22: listen on the repeater's input, 5 MHz up, and back
+- **MENU** the channel's tone, **#** takes the tone just heard, **0** squelch open

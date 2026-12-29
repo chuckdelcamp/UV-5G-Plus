@@ -1076,6 +1076,26 @@ PMR446 radios call it by (`08 88.5`).
 It never transmits: a PMR446 radio needs a fixed antenna and at most 0.5 W, so this radio isn't one. The channel and
 the tones are kept.
 
+### GMRS
+
+<img src="screenshots/gmrs.png" width="240" alt="GMRS">
+
+The same for the 22 US GMRS / FRS channels, with the same keys (type 1–22), and one more:
+
+| Key | Does |
+|---|---|
+| A/B | On 15–22: listen on the repeater's input, 5 MHz up, and back. To hear a station directly, not through the repeater |
+
+| Channels | MHz | Width |
+|---|---|---|
+| 1–7 | 462.5625–462.7125 | Narrow |
+| 8–14 | 467.5625–467.7125 | Narrow |
+| 15–22 | 462.5500–462.7250 (repeater inputs 467.5500–467.7250) | Wide |
+
+Radios with "repeater channels" 23–30 receive those on 15–22. The channels are 12.5 kHz apart, so a strong
+signal can also be heard, and stop the scan, on the channel beside it. It never transmits: with this firmware the
+radio isn't certified for GMRS. On a UV-5G Plus, `Heard` can't show a tone and **#** does nothing.
+
 ### CW trainer
 
 <img src="screenshots/cw-trainer.png" width="240" alt="CW trainer">

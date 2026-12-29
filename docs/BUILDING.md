@@ -53,6 +53,7 @@ python3 tools/check_app.py apps/radiocalc -o radio-calc.app --name "Radio calc"
 python3 tools/check_app.py apps/timer -o timer.app --name Timer
 python3 tools/check_app.py apps/guide -o radio-guide.app --name "Radio guide"
 python3 tools/check_app.py apps/snake -o snake.app --name Snake
+python3 tools/check_app.py apps/gmrs -o gmrs.app --name GMRS
 ```
 
 The first part listed is the one that starts. Install with `tools/cps_tool.py` (see

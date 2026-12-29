@@ -98,7 +98,8 @@ python3 tools/cps_tool.py PORT app \
   16 release/apps/16-pmr446.app 17 release/apps/17-cw-trainer.app \
   18 release/apps/18-tone-call.app 19 release/apps/19-calculator.app \
   20 release/apps/20-radio-calc.app 21 release/apps/21-timer.app \
-  22 release/apps/22-radio-guide.app 23 release/apps/23-snake.app
+  22 release/apps/22-radio-guide.app 23 release/apps/23-snake.app \
+  24 release/apps/24-gmrs.app
 ```
 
 Each app is read back and checked after it's written. Flash the firmware first: slots 16–31 need v2.0 or
